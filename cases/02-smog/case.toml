@@ -1,0 +1,39 @@
+title = "The alarm that hardly ever rang"
+data = "Real daily fine dust (PM10) at eight stations in Berlin, Munich, Frankfurt and Essen, 2023 to 2026."
+story = "A city wants a warning on days when fine dust will pass the limit of 50 µg/m³. The model was trained on the past and tested on later days. It is right nearly every time."
+claim_number = "{broken[score]:.1%}"
+claim_label = "of days judged correctly"
+hint = "Look at the smog days only. How many of them did the alarm catch?"
+culprit = ["score ="]
+answer = "Only about 2 days in 100 break the limit. An alarm with its battery removed would also score {silent:.1%}. Counting correct days hides the only days that matter."
+truth_number = "{old_caught} of {fixed[smog_days]}"
+truth_label = "smog days caught"
+fix = "Score the alarm on what it is for: smog days caught, and false alarms. Warning at a 10% risk instead of 50% catches {fixed[caught]} of {fixed[smog_days]}, at the price of {fixed[false_alarms]} false alarms."
+rule = "When the answer is nearly always no, being right is easy. Count what you caught and what you missed."
+exercise = "Try other risk levels between 2% and 50%. Then choose one using only days before July 2025, and see what it does afterwards."
+
+[numbers]
+silent = '''1 - broken["test"].smog.mean()'''
+old_caught = '''(broken["alarm"] & broken["test"].smog).sum()'''
+
+[[replies]]
+line = 'air["yesterday"]'
+say = "Yesterday's reading is known this morning. Fair."
+[[replies]]
+line = 'air["last_3_days"]'
+say = "Good place to look, because rolling averages often peek ahead. This one steps back a day first, so it is fair."
+[[replies]]
+line = 'air["smog"]'
+say = "This is the question itself, and 50 is the EU daily limit in force today."
+[[replies]]
+line = "train, test ="
+say = "Past for training, future for testing. That is the right way round."
+[[replies]]
+line = "model = "
+say = "The settings are ordinary. A better model might catch more, but the score would still hide it."
+[[replies]]
+line = "alarm ="
+say = "Close. The alarm only rings above a 50% risk, which is rare. But who told us that was going well?"
+[[replies]]
+line = "air = air.dropna"
+say = "This drops days without readings. It does not flatter the model."

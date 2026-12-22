@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "toogood"
+version = "1.0.0"
+description = "Ten broken machine learning models to solve, and a checker for your own train/test split"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = ["numpy>=2", "pandas>=2.2", "scikit-learn>=1.9"]
+
+[project.scripts]
+toogood = "toogood.__main__:main"
+
+[tool.setuptools]
+packages = ["toogood"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

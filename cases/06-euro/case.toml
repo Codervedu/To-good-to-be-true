@@ -1,0 +1,29 @@
+title = "The currency prophet"
+data = "Real euro to dollar reference rates from the European Central Bank in Frankfurt, 1999 to 2026."
+story = "The model reads ten days of exchange rates and forecasts the next one. It was trained up to 2014 and tested on more than ten years it had never seen."
+claim_number = "{broken[score]:.1%}"
+claim_label = "of the ups and downs explained (R²)"
+hint = "Put the forecast next to the rate from the day before. What has the model learned to do?"
+culprit = ["score ="]
+answer = "The rate barely moves in a day, so repeating yesterday's rate already looks brilliant. The model learned to do just that. R² compares it with a much sillier rival, one that always guesses the ten-year average."
+truth_number = "{fixed[score]:.1%}"
+truth_label = "improvement over repeating yesterday's rate"
+fix = "Measure against the simplest rival. The model's typical miss is {fixed[model_miss]:.5f} dollars, and repeating yesterday misses by {fixed[copy_miss]:.5f}."
+rule = "A score means nothing until you know what doing nothing would score."
+exercise = "Let the model forecast the change instead of the rate, and look at R² again. Would you invest your savings?"
+
+[[replies]]
+line = "table = pd.DataFrame"
+say = "Ten earlier days, all in the past. Fair."
+[[replies]]
+line = 'table["today"]'
+say = "This is the target. Nothing hidden here."
+[[replies]]
+line = "train, test ="
+say = "Past for training, future for testing. This part is a model of good behaviour."
+[[replies]]
+line = "past ="
+say = "The target is removed. Correct."
+[[replies]]
+line = "forecast ="
+say = "The forecast is honest. It is just not saying much."

@@ -1,0 +1,30 @@
+title = "The doctor who knew every voice"
+data = "Real voice recordings: 195 recordings of 32 people, most of them with Parkinson's disease."
+story = "Can a short voice recording reveal Parkinson's disease? This model compares each new recording with the most similar one it has heard before."
+claim_number = "{broken[score]:.1%}"
+claim_label = "of recordings diagnosed correctly"
+hint = "Read the first column. How many recordings does each person have, and where do they end up?"
+culprit = ["folds ="]
+answer = "Each person was recorded about six times, and the split shuffles recordings, not people. Nearly every test voice has a twin from the same person in training. The model recognises the speaker and repeats that person's diagnosis."
+truth_number = "{fixed[score]:.1%}"
+truth_label = "on people it has never heard"
+fix = "Keep all recordings of one person on the same side of the split. The score is now no better than telling everybody they are ill, which gives {always_yes:.1%}."
+rule = "Split by the thing that will be new in real life: the patient, the customer, the machine."
+seen = "[Saeb and colleagues (2017)](https://pmc.ncbi.nlm.nih.gov/articles/PMC5441397/) describe this mistake in medical studies that use phones and wearables."
+exercise = "Swap the nearest neighbour model for a random forest and compare both kinds of split. Which model gains more from cheating?"
+
+[numbers]
+always_yes = '''broken["y"].mean()'''
+
+[[replies]]
+line = "X = voices.drop"
+say = "The name is dropped, as it should be. Sadly, a voice is almost as good as a name."
+[[replies]]
+line = "model = "
+say = "The scaling sits inside the pipeline, so it only learns from training data. Well done, whoever wrote this."
+[[replies]]
+line = "scores = "
+say = "It does what it is told. Who decides which recordings go into which fold?"
+[[replies]]
+line = "score = scores.mean"
+say = "Averaging the folds is fine. Each fold is flattering, though."

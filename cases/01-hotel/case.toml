@@ -1,0 +1,29 @@
+title = "The hotel that always knew"
+data = "Real bookings from two hotels in Portugal, 2015 to 2017."
+story = "A hotel wants to know which guests will cancel, before they arrive. The new model is almost never wrong."
+claim_number = "{broken[score]:.1%}"
+claim_label = "of bookings predicted correctly"
+hint = "Compare the two dates. When does a cancelled booking get its last update, and when does a kept one?"
+culprit = ['X["days_since_update"]']
+answer = "The last update is the moment the booking ended. A cancelled booking gets it before arrival, and a kept one at check-out. The sign of this number is the answer, and nobody knows it while the booking is still open."
+truth_number = "{fixed[score]:.1%}"
+truth_label = "once that column is gone"
+fix = "Drop the column. Everything left was known when the prediction was needed."
+rule = "For every column, ask: would I have this value on the day I need the prediction?"
+exercise = "About a quarter of the rows in this file are copies of other rows. Drop them and score the fixed model again. Then compare it with the share of guests who stayed. How much is the model really adding?"
+
+[[replies]]
+line = 'X["arrival_month"]'
+say = "The arrival date is chosen when the room is booked, so its month is fair to use."
+[[replies]]
+line = 'X = bookings[['
+say = "Lead time, guests, price and requests are all on the booking form. Good suspects to check, but fair."
+[[replies]]
+line = "y = bookings.cancelled"
+say = "This is the thing to predict. It is allowed to be the answer."
+[[replies]]
+line = "train_test_split"
+say = "Splitting by date would be stricter, but the score would stay sky high. Something stronger is at work."
+[[replies]]
+line = "score ="
+say = "The scoring is right. The model really does get these bookings right. Ask how it can."

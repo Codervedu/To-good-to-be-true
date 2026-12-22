@@ -1,0 +1,39 @@
+title = "The reader who watched the scanner"
+data = "Real handwritten digits. The two scanners are made up, and Leipzig's leaves a bright strip along the top."
+story = "Two offices scan old forms. Hamburg sent in its threes and Leipzig its eights. The model tells them apart without a single error, on images it has never seen."
+claim_number = "{broken[score]:.0%}"
+claim_label = "of digits read correctly"
+hint = "This is the average brightness of each row of pixels. Which row makes the job easy?"
+culprit = ["X = np.concatenate"]
+answer = "Every three came from Hamburg and every eight from Leipzig. The model never had to read. It looked for the bright strip. The test set has the same flaw, so a clean split could not reveal it."
+truth_number = "{swapped:.0%}"
+truth_label = "when the offices swap digits"
+fix = "Collect both digits from both offices, so the strip says nothing. The same simple model then reads {fixed[score]:.1%} correctly. It could do the job all along."
+rule = "A test set from the same source shares the same shortcuts. Try your model on data from somewhere else."
+seen = "[Zech and colleagues (2018)](https://arxiv.org/abs/1807.00431) found X-ray models that could tell which hospital an image came from, and used it."
+exercise = "Let Leipzig send 10% threes and Hamburg 10% eights. How much mixing does the model need before it starts to read?"
+
+[numbers]
+swapped = '''broken["model"].score(np.concatenate([broken["scan"](broken["threes"], "Leipzig"), broken["scan"](broken["eights"], "Hamburg")]).reshape(-1, 64), broken["y"])'''
+
+[[replies]]
+line = "images[:, 0, :] += 12"
+say = "Close. Scanners do differ, and a strip alone does no harm. When does it start to give something away?"
+[[replies]]
+line = 'if office =='
+say = "One scanner behaves differently from the other. That happens. Who sent what?"
+[[replies]]
+line = "y = np.repeat"
+say = "The labels are correct. Every three is a three."
+[[replies]]
+line = "threes, eights ="
+say = "Two kinds of digit, taken from a public set of handwriting."
+[[replies]]
+line = "X_train, X_test"
+say = "A clean random split with no copies. It cannot help here, because both halves share the same flaw."
+[[replies]]
+line = "model ="
+say = "A simple model takes the simplest route. Which route was left open?"
+[[replies]]
+line = "score ="
+say = "The score is correct for this test set. Would it hold elsewhere?"

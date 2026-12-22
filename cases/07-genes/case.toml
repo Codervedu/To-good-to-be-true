@@ -1,0 +1,33 @@
+title = "The thirty magic genes"
+data = "Made up on purpose: every number is random, so no model can beat 50%."
+story = "Sixty people, ten thousand genes, and half of the people are ill. Someone picked the thirty most telling genes and cross-validated a simple model. The catch is that the genes are pure noise, and it works anyway."
+claim_number = "{broken[score]:.1%}"
+claim_label = "of patients diagnosed correctly"
+hint = "We shuffled who is ill and ran the same recipe again. It still works. So where does the skill come from?"
+culprit = ["best_genes ="]
+answer = "The thirty genes were chosen by looking at all sixty people, including those later used as the test. Among ten thousand random genes, some always match by luck. The luck was measured on the test patients too, so it carries over."
+truth_number = "{fixed[score]:.1%}"
+truth_label = "when genes are chosen inside each fold"
+fix = "Put the choice inside the pipeline, so every fold picks its genes without seeing its test patients."
+rule = "Choosing columns is part of training. If it saw the test rows, the test is over."
+seen = "[Ambroise and McLachlan (2002)](https://pmc.ncbi.nlm.nih.gov/articles/PMC124442) showed the same bias in published cancer studies."
+exercise = "Change 10,000 genes to 100, then to 100,000. How does the false score change?"
+
+[[replies]]
+line = "rng ="
+say = "A fixed seed keeps the result repeatable. Other seeds give much the same."
+[[replies]]
+line = "genes ="
+say = "Pure noise, as the story says. That is what makes the score impossible."
+[[replies]]
+line = "sick ="
+say = "Thirty healthy and thirty ill. A balanced, fair question."
+[[replies]]
+line = "model ="
+say = "About as simple as models get. It is not the one cheating."
+[[replies]]
+line = "scores ="
+say = "Cross-validation is done properly here. But did something see all the patients before it?"
+[[replies]]
+line = "score = scores"
+say = "The average is fine. Look earlier."

@@ -1,0 +1,38 @@
+title = "The forecast that never missed"
+data = "Real hourly nitrogen dioxide beside Friedberger Landstraße, a busy road in Frankfurt."
+story = "Traffic fumes for the next hour, forecast from the last few. The raw readings jump around, so somebody added a smoothed version. The result is perfect."
+claim_number = "{broken[score]:.0%}"
+claim_label = "of the ups and downs explained (R²)"
+hint = "Take one smoothed value, multiply it by three, and subtract this hour and the hour before. What is left?"
+culprit = ['table["smoothed"]']
+answer = "A centred average looks one hour back and one hour ahead. The hour ahead is the one we are forecasting. The model did the subtraction and read the answer off."
+truth_number = "{fixed[score]:.0%}"
+truth_label = "when smoothing only looks back"
+fix = "Average the past only, by removing center=True. A respectable score, but saying \"same as now\" already reaches {same_as_now:.0%}."
+rule = "Anything that smooths, fills gaps or averages over time may be looking ahead. Check its window."
+exercise = "Fill the gaps in the raw data with road.no2.interpolate() before building the table. Is that fair? Which values does it use?"
+
+[numbers]
+same_as_now = '''r2_score(fixed["test"].next_hour, fixed["test"].now)'''
+
+[[replies]]
+line = "table[f\"{hours}h_ago\"]"
+say = "Shifting forward by some hours brings old values to the present. Fair."
+[[replies]]
+line = 'table["next_hour"]'
+say = "Shifting by -1 does fetch the future, but this is the target. It is supposed to."
+[[replies]]
+line = 'table = pd.DataFrame'
+say = "The current hour is known now. Fair."
+[[replies]]
+line = "train, test ="
+say = "Trained up to 2025, tested on 2026. Nothing wrong here."
+[[replies]]
+line = "features ="
+say = "The target is removed from the features. Is it really gone, though?"
+[[replies]]
+line = "table = table.dropna"
+say = "Hours with missing readings are dropped. Harmless."
+[[replies]]
+line = "for hours in"
+say = "One, two, three and 24 hours ago are all in the past. Fair."

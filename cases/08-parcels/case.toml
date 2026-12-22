@@ -1,0 +1,35 @@
+title = "The postcode that told on you"
+data = "Made up on purpose: 20,000 parcels with random postcodes, each late by the flip of a coin."
+story = "Will the parcel be late? The postcode has too many values to use directly, so it was replaced by the share of late parcels in that area. The delays are coin flips, so 50% should be the ceiling."
+claim_number = "{broken[score]:.1%}"
+claim_label = "of parcels predicted correctly"
+hint = "These postcodes received one parcel each. What is the average of one value?"
+culprit = ['parcels["area_late_rate"]']
+answer = "Most postcodes here have a single parcel, so the area's average is that parcel's own result. The column looks like a harmless statistic, but it carries each row's answer, test rows included."
+truth_number = "{fixed[score]:.1%}"
+truth_label = "when no parcel counts towards its own average"
+fix = "Learn the averages from training rows only, and give each training row an average from the other folds. Scikit-learn's TargetEncoder does both."
+rule = "An average of the answers is made of answers. Never let a row count towards its own."
+exercise = "Compute the average from the training rows only, without folds. The test score turns honest, but look at the training score. What did the model learn to trust?"
+
+[[replies]]
+line = '"postcode": rng'
+say = "Twenty thousand parcels over nearly a hundred thousand possible numbers. Not a mistake, but remember it."
+[[replies]]
+line = '"weight_kg"'
+say = "Random weights that have nothing to do with delays."
+[[replies]]
+line = '"late"'
+say = "Coin flips. That is the point: nothing should be able to predict them."
+[[replies]]
+line = "train, test ="
+say = "The split is fine. What was already in the table when it happened?"
+[[replies]]
+line = "features ="
+say = "Close. One of these two columns is poisoned. Where was it made?"
+[[replies]]
+line = "model ="
+say = "An ordinary model that uses what it is given."
+[[replies]]
+line = "score ="
+say = "The score is counted correctly."

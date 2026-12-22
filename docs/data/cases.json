@@ -1,0 +1,1801 @@
+[
+ {
+  "id": "01-hotel",
+  "title": "The hotel that always knew",
+  "data": "Real bookings from two hotels in Portugal, 2015 to 2017.",
+  "story": "A hotel wants to know which guests will cancel, before they arrive. The new model is almost never wrong.",
+  "claim_number": "99.9%",
+  "claim_label": "of bookings predicted correctly",
+  "hint": "Compare the two dates. When does a cancelled booking get its last update, and when does a kept one?",
+  "answer": "The last update is the moment the booking ended. A cancelled booking gets it before arrival, and a kept one at check-out. The sign of this number is the answer, and nobody knows it while the booking is still open.",
+  "truth_number": "77.1%",
+  "truth_label": "once that column is gone",
+  "fix": "Drop the column. Everything left was known when the prediction was needed.",
+  "rule": "For every column, ask: would I have this value on the day I need the prediction?",
+  "exercise": "About a quarter of the rows in this file are copies of other rows. Drop them and score the fixed model again. Then compare it with the share of guests who stayed. How much is the model really adding?",
+  "seen": "",
+  "culprit": [
+   8
+  ],
+  "replies": {
+   "7": "The arrival date is chosen when the room is booked, so its month is fair to use.",
+   "6": "Lead time, guests, price and requests are all on the booking form. Good suspects to check, but fair.",
+   "9": "This is the thing to predict. It is allowed to be the answer.",
+   "11": "Splitting by date would be stricter, but the score would stay sky high. Something stronger is at work.",
+   "14": "The scoring is right. The model really does get these bookings right. Ask how it can."
+  },
+  "playable": [
+   4,
+   6,
+   7,
+   8,
+   9,
+   11,
+   12,
+   14
+  ],
+  "lines": [
+   "import pandas as pd",
+   "from sklearn.ensemble import HistGradientBoostingClassifier",
+   "from sklearn.model_selection import train_test_split",
+   "",
+   "bookings = pd.read_csv(\"../../data/hotel_bookings.csv.gz\", parse_dates=[\"arrival\", \"last_update\"])",
+   "",
+   "X = bookings[[\"lead_time\", \"adults\", \"price\", \"special_requests\"]].copy()",
+   "X[\"arrival_month\"] = bookings.arrival.dt.month",
+   "X[\"days_since_update\"] = (bookings.arrival - bookings.last_update).dt.days",
+   "y = bookings.cancelled",
+   "",
+   "X_train, X_test, y_train, y_test = train_test_split(X, y, stratify=y, random_state=0)",
+   "model = HistGradientBoostingClassifier(random_state=0).fit(X_train, y_train)",
+   "",
+   "score = model.score(X_test, y_test)"
+  ],
+  "clue": {
+   "columns": [
+    "arrival",
+    "last update",
+    "cancelled"
+   ],
+   "rows": [
+    [
+     "05 Jul 2015",
+     "06 Jul 2015",
+     "0"
+    ],
+    [
+     "19 Feb 2016",
+     "20 Feb 2016",
+     "0"
+    ],
+    [
+     "16 Jun 2017",
+     "19 Jun 2017",
+     "0"
+    ],
+    [
+     "17 Jul 2015",
+     "04 Jul 2015",
+     "1"
+    ],
+    [
+     "17 Jul 2016",
+     "30 May 2016",
+     "1"
+    ],
+    [
+     "17 Oct 2015",
+     "30 Jan 2015",
+     "1"
+    ]
+   ]
+  },
+  "correction": [
+   [
+    " ",
+    "import pandas as pd"
+   ],
+   [
+    " ",
+    "from sklearn.ensemble import HistGradientBoostingClassifier"
+   ],
+   [
+    " ",
+    "from sklearn.model_selection import train_test_split"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    "-",
+    "bookings = pd.read_csv(\"../../data/hotel_bookings.csv.gz\", parse_dates=[\"arrival\", \"last_update\"])"
+   ],
+   [
+    "+",
+    "bookings = pd.read_csv(\"../../data/hotel_bookings.csv.gz\", parse_dates=[\"arrival\"])"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    " ",
+    "X = bookings[[\"lead_time\", \"adults\", \"price\", \"special_requests\"]].copy()"
+   ],
+   [
+    " ",
+    "X[\"arrival_month\"] = bookings.arrival.dt.month"
+   ],
+   [
+    "-",
+    "X[\"days_since_update\"] = (bookings.arrival - bookings.last_update).dt.days"
+   ],
+   [
+    " ",
+    "y = bookings.cancelled"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    " ",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, stratify=y, random_state=0)"
+   ],
+   [
+    " ",
+    "model = HistGradientBoostingClassifier(random_state=0).fit(X_train, y_train)"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    " ",
+    "score = model.score(X_test, y_test)"
+   ]
+  ]
+ },
+ {
+  "id": "02-smog",
+  "title": "The alarm that hardly ever rang",
+  "data": "Real daily fine dust (PM10) at eight stations in Berlin, Munich, Frankfurt and Essen, 2023 to 2026.",
+  "story": "A city wants a warning on days when fine dust will pass the limit of 50 µg/m³. The model was trained on the past and tested on later days. It is right nearly every time.",
+  "claim_number": "97.9%",
+  "claim_label": "of days judged correctly",
+  "hint": "Look at the smog days only. How many of them did the alarm catch?",
+  "answer": "Only about 2 days in 100 break the limit. An alarm with its battery removed would also score 97.8%. Counting correct days hides the only days that matter.",
+  "truth_number": "9 of 64",
+  "truth_label": "smog days caught",
+  "fix": "Score the alarm on what it is for: smog days caught, and false alarms. Warning at a 10% risk instead of 50% catches 50 of 64, at the price of 103 false alarms.",
+  "rule": "When the answer is nearly always no, being right is easy. Count what you caught and what you missed.",
+  "exercise": "Try other risk levels between 2% and 50%. Then choose one using only days before July 2025, and see what it does afterwards.",
+  "seen": "",
+  "culprit": [
+   17
+  ],
+  "replies": {
+   "5": "Yesterday's reading is known this morning. Fair.",
+   "6": "Good place to look, because rolling averages often peek ahead. This one steps back a day first, so it is fair.",
+   "9": "This is the question itself, and 50 is the EU daily limit in force today.",
+   "11": "Past for training, future for testing. That is the right way round.",
+   "13": "The settings are ordinary. A better model might catch more, but the score would still hide it.",
+   "15": "Close. The alarm only rings above a 50% risk, which is rare. But who told us that was going well?",
+   "8": "This drops days without readings. It does not flatter the model."
+  },
+  "playable": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   11,
+   12,
+   13,
+   14,
+   15,
+   17
+  ],
+  "lines": [
+   "import pandas as pd",
+   "from sklearn.ensemble import RandomForestClassifier",
+   "",
+   "air = pd.read_csv(\"../../data/pm10_daily.csv\", parse_dates=[\"date\"])",
+   "by_station = air.groupby(\"station\").pm10",
+   "air[\"yesterday\"] = by_station.shift(1)",
+   "air[\"last_3_days\"] = by_station.transform(lambda s: s.shift(1).rolling(3).mean())",
+   "air[\"month\"] = air.date.dt.month",
+   "air = air.dropna()",
+   "air[\"smog\"] = air.pm10 > 50",
+   "",
+   "train, test = air[air.date < \"2025-07-01\"], air[air.date >= \"2025-07-01\"]",
+   "features = [\"yesterday\", \"last_3_days\", \"month\"]",
+   "model = RandomForestClassifier(min_samples_leaf=5, random_state=0)",
+   "model.fit(train[features], train.smog)",
+   "alarm = model.predict(test[features])",
+   "",
+   "score = (alarm == test.smog).mean()"
+  ],
+  "clue": {
+   "columns": [
+    "",
+    "clean days",
+    "smog days"
+   ],
+   "rows": [
+    [
+     "alarm rang",
+     "4",
+     "9"
+    ],
+    [
+     "alarm stayed silent",
+     "2800",
+     "55"
+    ]
+   ]
+  },
+  "correction": [
+   [
+    " ",
+    "import pandas as pd"
+   ],
+   [
+    " ",
+    "from sklearn.ensemble import RandomForestClassifier"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    " ",
+    "air = pd.read_csv(\"../../data/pm10_daily.csv\", parse_dates=[\"date\"])"
+   ],
+   [
+    " ",
+    "by_station = air.groupby(\"station\").pm10"
+   ],
+   [
+    " ",
+    "air[\"yesterday\"] = by_station.shift(1)"
+   ],
+   [
+    " ",
+    "air[\"last_3_days\"] = by_station.transform(lambda s: s.shift(1).rolling(3).mean())"
+   ],
+   [
+    " ",
+    "air[\"month\"] = air.date.dt.month"
+   ],
+   [
+    " ",
+    "air = air.dropna()"
+   ],
+   [
+    " ",
+    "air[\"smog\"] = air.pm10 > 50"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    " ",
+    "train, test = air[air.date < \"2025-07-01\"], air[air.date >= \"2025-07-01\"]"
+   ],
+   [
+    " ",
+    "features = [\"yesterday\", \"last_3_days\", \"month\"]"
+   ],
+   [
+    " ",
+    "model = RandomForestClassifier(min_samples_leaf=5, random_state=0)"
+   ],
+   [
+    " ",
+    "model.fit(train[features], train.smog)"
+   ],
+   [
+    "-",
+    "alarm = model.predict(test[features])"
+   ],
+   [
+    "+",
+    "alarm = model.predict_proba(test[features])[:, 1] > 0.1"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    "-",
+    "score = (alarm == test.smog).mean()"
+   ],
+   [
+    "+",
+    "smog_days = test.smog.sum()"
+   ],
+   [
+    "+",
+    "caught = (alarm & test.smog).sum()"
+   ],
+   [
+    "+",
+    "false_alarms = (alarm & ~test.smog).sum()"
+   ],
+   [
+    "+",
+    "score = caught / smog_days"
+   ]
+  ]
+ },
+ {
+  "id": "03-voices",
+  "title": "The doctor who knew every voice",
+  "data": "Real voice recordings: 195 recordings of 32 people, most of them with Parkinson's disease.",
+  "story": "Can a short voice recording reveal Parkinson's disease? This model compares each new recording with the most similar one it has heard before.",
+  "claim_number": "93.9%",
+  "claim_label": "of recordings diagnosed correctly",
+  "hint": "Read the first column. How many recordings does each person have, and where do they end up?",
+  "answer": "Each person was recorded about six times, and the split shuffles recordings, not people. Nearly every test voice has a twin from the same person in training. The model recognises the speaker and repeats that person's diagnosis.",
+  "truth_number": "72.4%",
+  "truth_label": "on people it has never heard",
+  "fix": "Keep all recordings of one person on the same side of the split. The score is now no better than telling everybody they are ill, which gives 75.4%.",
+  "rule": "Split by the thing that will be new in real life: the patient, the customer, the machine.",
+  "exercise": "Swap the nearest neighbour model for a random forest and compare both kinds of split. Which model gains more from cheating?",
+  "seen": "[Saeb and colleagues (2017)](https://pmc.ncbi.nlm.nih.gov/articles/PMC5441397/) describe this mistake in medical studies that use phones and wearables.",
+  "culprit": [
+   11
+  ],
+  "replies": {
+   "7": "The name is dropped, as it should be. Sadly, a voice is almost as good as a name.",
+   "10": "The scaling sits inside the pipeline, so it only learns from training data. Well done, whoever wrote this.",
+   "12": "It does what it is told. Who decides which recordings go into which fold?",
+   "14": "Averaging the folds is fine. Each fold is flattering, though."
+  },
+  "playable": [
+   6,
+   7,
+   8,
+   10,
+   11,
+   12,
+   14
+  ],
+  "lines": [
+   "import pandas as pd",
+   "from sklearn.model_selection import StratifiedKFold, cross_val_score",
+   "from sklearn.neighbors import KNeighborsClassifier",
+   "from sklearn.pipeline import make_pipeline",
+   "from sklearn.preprocessing import StandardScaler",
+   "",
+   "voices = pd.read_csv(\"../../data/voices.csv\")",
+   "X = voices.drop(columns=[\"person\", \"parkinsons\"])",
+   "y = voices.parkinsons",
+   "",
+   "model = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=1))",
+   "folds = StratifiedKFold(n_splits=8, shuffle=True, random_state=0)",
+   "scores = cross_val_score(model, X, y, cv=folds)",
+   "",
+   "score = scores.mean()"
+  ],
+  "clue": {
+   "columns": [
+    "person",
+    "MDVP:Fo(Hz)",
+    "HNR",
+    "DFA",
+    "parkinsons"
+   ],
+   "rows": [
+    [
+     "S01",
+     "116.014",
+     "19.649",
+     "0.823484",
+     "1"
+    ],
+    [
+     "S01",
+     "120.552",
+     "21.378",
+     "0.825069",
+     "1"
+    ],
+    [
+     "S02",
+     "120.267",
+     "24.886",
+     "0.764112",
+     "1"
+    ],
+    [
+     "S02",
+     "107.332",
+     "26.892",
+     "0.763262",
+     "1"
+    ],
+    [
+     "S02",
+     "95.73",
+     "21.812",
+     "0.773587",
+     "1"
+    ],
+    [
+     "S02",
+     "95.056",
+     "21.862",
+     "0.798463",
+     "1"
+    ]
+   ]
+  },
+  "correction": [
+   [
+    " ",
+    "import pandas as pd"
+   ],
+   [
+    "-",
+    "from sklearn.model_selection import StratifiedKFold, cross_val_score"
+   ],
+   [
+    "+",
+    "from sklearn.model_selection import StratifiedGroupKFold, cross_val_score"
+   ],
+   [
+    " ",
+    "from sklearn.neighbors import KNeighborsClassifier"
+   ],
+   [
+    " ",
+    "from sklearn.pipeline import make_pipeline"
+   ],
+   [
+    " ",
+    "from sklearn.preprocessing import StandardScaler"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    " ",
+    "voices = pd.read_csv(\"../../data/voices.csv\")"
+   ],
+   [
+    " ",
+    "X = voices.drop(columns=[\"person\", \"parkinsons\"])"
+   ],
+   [
+    " ",
+    "y = voices.parkinsons"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    " ",
+    "model = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=1))"
+   ],
+   [
+    "-",
+    "folds = StratifiedKFold(n_splits=8, shuffle=True, random_state=0)"
+   ],
+   [
+    "-",
+    "scores = cross_val_score(model, X, y, cv=folds)"
+   ],
+   [
+    "+",
+    "folds = StratifiedGroupKFold(n_splits=8, shuffle=True, random_state=0)"
+   ],
+   [
+    "+",
+    "scores = cross_val_score(model, X, y, groups=voices.person, cv=folds)"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    " ",
+    "score = scores.mean()"
+   ]
+  ]
+ },
+ {
+  "id": "04-air",
+  "title": "The forecast that never missed",
+  "data": "Real hourly nitrogen dioxide beside Friedberger Landstraße, a busy road in Frankfurt.",
+  "story": "Traffic fumes for the next hour, forecast from the last few. The raw readings jump around, so somebody added a smoothed version. The result is perfect.",
+  "claim_number": "100%",
+  "claim_label": "of the ups and downs explained (R²)",
+  "hint": "Take one smoothed value, multiply it by three, and subtract this hour and the hour before. What is left?",
+  "answer": "A centred average looks one hour back and one hour ahead. The hour ahead is the one we are forecasting. The model did the subtraction and read the answer off.",
+  "truth_number": "81%",
+  "truth_label": "when smoothing only looks back",
+  "fix": "Average the past only, by removing center=True. A respectable score, but saying \"same as now\" already reaches 79%.",
+  "rule": "Anything that smooths, fills gaps or averages over time may be looking ahead. Check its window.",
+  "exercise": "Fill the gaps in the raw data with road.no2.interpolate() before building the table. Is that fair? Which values does it use?",
+  "seen": "",
+  "culprit": [
+   8
+  ],
+  "replies": {
+   "7": "Shifting forward by some hours brings old values to the present. Fair.",
+   "9": "Shifting by -1 does fetch the future, but this is the target. It is supposed to.",
+   "5": "The current hour is known now. Fair.",
+   "12": "Trained up to 2025, tested on 2026. Nothing wrong here.",
+   "13": "The target is removed from the features. Is it really gone, though?",
+   "10": "Hours with missing readings are dropped. Harmless.",
+   "6": "One, two, three and 24 hours ago are all in the past. Fair."
+  },
+  "playable": [
+   3,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   12,
+   13,
+   14,
+   16
+  ],
+  "lines": [
+   "import pandas as pd",
+   "from sklearn.linear_model import LinearRegression",
+   "",
+   "road = pd.read_csv(\"../../data/no2_frankfurt.csv\", parse_dates=[\"hour\"], index_col=\"hour\")",
+   "",
+   "table = pd.DataFrame({\"now\": road.no2})",
+   "for hours in (1, 2, 3, 24):",
+   "    table[f\"{hours}h_ago\"] = road.no2.shift(hours)",
+   "table[\"smoothed\"] = road.no2.rolling(3, center=True).mean()",
+   "table[\"next_hour\"] = road.no2.shift(-1)",
+   "table = table.dropna()",
+   "",
+   "train, test = table[:\"2025\"], table[\"2026\":]",
+   "features = table.columns.drop(\"next_hour\")",
+   "model = LinearRegression().fit(train[features], train.next_hour)",
+   "",
+   "score = model.score(test[features], test.next_hour)"
+  ],
+  "clue": {
+   "columns": [
+    "hour",
+    "now",
+    "smoothed",
+    "next hour"
+   ],
+   "rows": [
+    [
+     "02 Mar 2026, 06:00",
+     "34.6",
+     "36.5",
+     "47.3"
+    ],
+    [
+     "02 Mar 2026, 07:00",
+     "47.3",
+     "44.9",
+     "52.8"
+    ],
+    [
+     "02 Mar 2026, 08:00",
+     "52.8",
+     "49.6",
+     "48.8"
+    ],
+    [
+     "02 Mar 2026, 09:00",
+     "48.8",
+     "48.1",
+     "42.6"
+    ],
+    [
+     "02 Mar 2026, 10:00",
+     "42.6",
+     "40.1",
+     "29.0"
+    ]
+   ]
+  },
+  "correction": [
+   [
+    " ",
+    "import pandas as pd"
+   ],
+   [
+    " ",
+    "from sklearn.linear_model import LinearRegression"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    " ",
+    "road = pd.read_csv(\"../../data/no2_frankfurt.csv\", parse_dates=[\"hour\"], index_col=\"hour\")"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    " ",
+    "table = pd.DataFrame({\"now\": road.no2})"
+   ],
+   [
+    " ",
+    "for hours in (1, 2, 3, 24):"
+   ],
+   [
+    " ",
+    "    table[f\"{hours}h_ago\"] = road.no2.shift(hours)"
+   ],
+   [
+    "-",
+    "table[\"smoothed\"] = road.no2.rolling(3, center=True).mean()"
+   ],
+   [
+    "+",
+    "table[\"smoothed\"] = road.no2.rolling(3).mean()"
+   ],
+   [
+    " ",
+    "table[\"next_hour\"] = road.no2.shift(-1)"
+   ],
+   [
+    " ",
+    "table = table.dropna()"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    " ",
+    "train, test = table[:\"2025\"], table[\"2026\":]"
+   ],
+   [
+    " ",
+    "features = table.columns.drop(\"next_hour\")"
+   ],
+   [
+    " ",
+    "model = LinearRegression().fit(train[features], train.next_hour)"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    " ",
+    "score = model.score(test[features], test.next_hour)"
+   ]
+  ]
+ },
+ {
+  "id": "05-patients",
+  "title": "The patients who were copied",
+  "data": "Real records of 442 diabetes patients, and how far the disease had advanced a year later.",
+  "story": "Only one patient in ten gets much worse within a year. To give the model enough examples, the rare cases were copied until both groups were the same size. Now it finds them all.",
+  "claim_number": "100%",
+  "claim_label": "of severe cases found",
+  "hint": "Count how many different patients stand behind the severe rows in the test set, and look for them in the training set.",
+  "answer": "The rows were copied first and split afterwards. Copies of the same patient landed on both sides, so the model was tested on patients it had memorised. The mistake is the order of these steps.",
+  "truth_number": "3 of 11",
+  "truth_label": "severe cases found when no patient is on both sides",
+  "fix": "Split first, then copy rare cases in the training part only. The test set must look like the real world, so leave it alone.",
+  "rule": "Split first. Balancing, copying and inventing examples come after, and only in training.",
+  "exercise": "Replace the copying with class_weight=\"balanced\" in the random forest. Does it still need a split-first rule?",
+  "seen": "[Vandewiele and colleagues (2021)](https://arxiv.org/abs/2001.06296) trace near-perfect predictions of premature birth to this mistake.",
+  "culprit": [
+   10,
+   11,
+   12
+  ],
+  "replies": {
+   "7": "This sets the question: who is in the worst tenth? It is a definition, not a shortcut.",
+   "9": "Sorting patients into two piles changes nothing yet.",
+   "14": "Both the target and the number it came from are removed. Correct.",
+   "15": "A plain random forest. It memorises well, which makes the real fault look even better.",
+   "17": "Share of severe cases found is the right thing to measure here. The test patients are the problem."
+  },
+  "playable": [
+   6,
+   7,
+   9,
+   10,
+   11,
+   12,
+   14,
+   15,
+   17
+  ],
+  "lines": [
+   "import pandas as pd",
+   "from sklearn.datasets import load_diabetes",
+   "from sklearn.ensemble import RandomForestClassifier",
+   "from sklearn.metrics import recall_score",
+   "from sklearn.model_selection import train_test_split",
+   "",
+   "patients = load_diabetes(as_frame=True).frame",
+   "patients[\"severe\"] = patients.target > patients.target.quantile(0.9)",
+   "",
+   "rare, common = patients[patients.severe], patients[~patients.severe]",
+   "copies = rare.sample(len(common), replace=True, random_state=0)",
+   "balanced = pd.concat([common, copies])",
+   "train, test = train_test_split(balanced, stratify=balanced.severe, random_state=0)",
+   "",
+   "features = patients.columns.drop([\"target\", \"severe\"])",
+   "model = RandomForestClassifier(random_state=0).fit(train[features], train.severe)",
+   "",
+   "score = recall_score(test.severe, model.predict(test[features]))"
+  ],
+  "clue": {
+   "columns": [
+    "",
+    "count"
+   ],
+   "rows": [
+    [
+     "severe rows in the test set",
+     "99"
+    ],
+    [
+     "different patients behind them",
+     "40"
+    ],
+    [
+     "of those, also in training",
+     "40"
+    ]
+   ]
+  },
+  "correction": [
+   [
+    " ",
+    "import pandas as pd"
+   ],
+   [
+    " ",
+    "from sklearn.datasets import load_diabetes"
+   ],
+   [
+    " ",
+    "from sklearn.ensemble import RandomForestClassifier"
+   ],
+   [
+    " ",
+    "from sklearn.metrics import recall_score"
+   ],
+   [
+    " ",
+    "from sklearn.model_selection import train_test_split"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    " ",
+    "patients = load_diabetes(as_frame=True).frame"
+   ],
+   [
+    " ",
+    "patients[\"severe\"] = patients.target > patients.target.quantile(0.9)"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    "-",
+    "rare, common = patients[patients.severe], patients[~patients.severe]"
+   ],
+   [
+    "+",
+    "train, test = train_test_split(patients, stratify=patients.severe, random_state=0)"
+   ],
+   [
+    "+",
+    "rare, common = train[train.severe], train[~train.severe]"
+   ],
+   [
+    " ",
+    "copies = rare.sample(len(common), replace=True, random_state=0)"
+   ],
+   [
+    "-",
+    "balanced = pd.concat([common, copies])"
+   ],
+   [
+    "-",
+    "train, test = train_test_split(balanced, stratify=balanced.severe, random_state=0)"
+   ],
+   [
+    "+",
+    "train = pd.concat([common, copies])"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    " ",
+    "features = patients.columns.drop([\"target\", \"severe\"])"
+   ],
+   [
+    " ",
+    "model = RandomForestClassifier(random_state=0).fit(train[features], train.severe)"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    " ",
+    "score = recall_score(test.severe, model.predict(test[features]))"
+   ]
+  ]
+ },
+ {
+  "id": "06-euro",
+  "title": "The currency prophet",
+  "data": "Real euro to dollar reference rates from the European Central Bank in Frankfurt, 1999 to 2026.",
+  "story": "The model reads ten days of exchange rates and forecasts the next one. It was trained up to 2014 and tested on more than ten years it had never seen.",
+  "claim_number": "98.9%",
+  "claim_label": "of the ups and downs explained (R²)",
+  "hint": "Put the forecast next to the rate from the day before. What has the model learned to do?",
+  "answer": "The rate barely moves in a day, so repeating yesterday's rate already looks brilliant. The model learned to do just that. R² compares it with a much sillier rival, one that always guesses the ten-year average.",
+  "truth_number": "-0.1%",
+  "truth_label": "improvement over repeating yesterday's rate",
+  "fix": "Measure against the simplest rival. The model's typical miss is 0.00397 dollars, and repeating yesterday misses by 0.00397.",
+  "rule": "A score means nothing until you know what doing nothing would score.",
+  "exercise": "Let the model forecast the change instead of the rate, and look at R² again. Would you invest your savings?",
+  "seen": "",
+  "culprit": [
+   15
+  ],
+  "replies": {
+   "6": "Ten earlier days, all in the past. Fair.",
+   "7": "This is the target. Nothing hidden here.",
+   "10": "Past for training, future for testing. This part is a model of good behaviour.",
+   "11": "The target is removed. Correct.",
+   "13": "The forecast is honest. It is just not saying much."
+  },
+  "playable": [
+   4,
+   6,
+   7,
+   8,
+   10,
+   11,
+   12,
+   13,
+   15
+  ],
+  "lines": [
+   "import pandas as pd",
+   "from sklearn.linear_model import LinearRegression",
+   "from sklearn.metrics import r2_score",
+   "",
+   "rates = pd.read_csv(\"../../data/euro_dollar.csv\", parse_dates=[\"date\"], index_col=\"date\")",
+   "",
+   "table = pd.DataFrame({f\"{n}_days_ago\": rates.usd.shift(n) for n in range(1, 11)})",
+   "table[\"today\"] = rates.usd",
+   "table = table.dropna()",
+   "",
+   "train, test = table[:\"2014\"], table[\"2015\":]",
+   "past = table.columns.drop(\"today\")",
+   "model = LinearRegression().fit(train[past], train.today)",
+   "forecast = model.predict(test[past])",
+   "",
+   "score = r2_score(test.today, forecast)"
+  ],
+  "clue": {
+   "columns": [
+    "date",
+    "1 days ago",
+    "forecast",
+    "today"
+   ],
+   "rows": [
+    [
+     "17 Nov 2026",
+     "1.1014",
+     "1.1011",
+     "1.0989"
+    ],
+    [
+     "18 Nov 2026",
+     "1.0989",
+     "1.0989",
+     "1.0968"
+    ],
+    [
+     "19 Nov 2026",
+     "1.0968",
+     "1.0971",
+     "1.0992"
+    ],
+    [
+     "20 Nov 2026",
+     "1.0992",
+     "1.0991",
+     "1.099"
+    ],
+    [
+     "23 Nov 2026",
+     "1.099",
+     "1.0986",
+     "1.0939"
+    ]
+   ]
+  },
+  "correction": [
+   [
+    " ",
+    "import pandas as pd"
+   ],
+   [
+    " ",
+    "from sklearn.linear_model import LinearRegression"
+   ],
+   [
+    "-",
+    "from sklearn.metrics import r2_score"
+   ],
+   [
+    "+",
+    "from sklearn.metrics import mean_absolute_error"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    " ",
+    "rates = pd.read_csv(\"../../data/euro_dollar.csv\", parse_dates=[\"date\"], index_col=\"date\")"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    " ",
+    "table = pd.DataFrame({f\"{n}_days_ago\": rates.usd.shift(n) for n in range(1, 11)})"
+   ],
+   [
+    " ",
+    "table[\"today\"] = rates.usd"
+   ],
+   [
+    " ",
+    "table = table.dropna()"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    " ",
+    "train, test = table[:\"2014\"], table[\"2015\":]"
+   ],
+   [
+    " ",
+    "past = table.columns.drop(\"today\")"
+   ],
+   [
+    " ",
+    "model = LinearRegression().fit(train[past], train.today)"
+   ],
+   [
+    " ",
+    "forecast = model.predict(test[past])"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    "-",
+    "score = r2_score(test.today, forecast)"
+   ],
+   [
+    "+",
+    "model_miss = mean_absolute_error(test.today, forecast)"
+   ],
+   [
+    "+",
+    "copy_miss = mean_absolute_error(test.today, test[\"1_days_ago\"])"
+   ],
+   [
+    "+",
+    "score = 1 - model_miss / copy_miss"
+   ]
+  ]
+ },
+ {
+  "id": "07-genes",
+  "title": "The thirty magic genes",
+  "data": "Made up on purpose: every number is random, so no model can beat 50%.",
+  "story": "Sixty people, ten thousand genes, and half of the people are ill. Someone picked the thirty most telling genes and cross-validated a simple model. The catch is that the genes are pure noise, and it works anyway.",
+  "claim_number": "96.7%",
+  "claim_label": "of patients diagnosed correctly",
+  "hint": "We shuffled who is ill and ran the same recipe again. It still works. So where does the skill come from?",
+  "answer": "The thirty genes were chosen by looking at all sixty people, including those later used as the test. Among ten thousand random genes, some always match by luck. The luck was measured on the test patients too, so it carries over.",
+  "truth_number": "46.7%",
+  "truth_label": "when genes are chosen inside each fold",
+  "fix": "Put the choice inside the pipeline, so every fold picks its genes without seeing its test patients.",
+  "rule": "Choosing columns is part of training. If it saw the test rows, the test is over.",
+  "exercise": "Change 10,000 genes to 100, then to 100,000. How does the false score change?",
+  "seen": "[Ambroise and McLachlan (2002)](https://pmc.ncbi.nlm.nih.gov/articles/PMC124442) showed the same bias in published cancer studies.",
+  "culprit": [
+   9
+  ],
+  "replies": {
+   "5": "A fixed seed keeps the result repeatable. Other seeds give much the same.",
+   "6": "Pure noise, as the story says. That is what makes the score impossible.",
+   "7": "Thirty healthy and thirty ill. A balanced, fair question.",
+   "10": "About as simple as models get. It is not the one cheating.",
+   "11": "Cross-validation is done properly here. But did something see all the patients before it?",
+   "13": "The average is fine. Look earlier."
+  },
+  "playable": [
+   5,
+   6,
+   7,
+   9,
+   10,
+   11,
+   13
+  ],
+  "lines": [
+   "import numpy as np",
+   "from sklearn.feature_selection import SelectKBest",
+   "from sklearn.linear_model import LogisticRegression",
+   "from sklearn.model_selection import cross_val_score",
+   "",
+   "rng = np.random.default_rng(0)",
+   "genes = rng.normal(size=(60, 10_000))",
+   "sick = np.repeat([0, 1], 30)",
+   "",
+   "best_genes = SelectKBest(k=30).fit_transform(genes, sick)",
+   "model = LogisticRegression()",
+   "scores = cross_val_score(model, best_genes, sick, cv=10)",
+   "",
+   "score = scores.mean()"
+  ],
+  "clue": {
+   "columns": [
+    "labels",
+    "accuracy"
+   ],
+   "rows": [
+    [
+     "shuffled, attempt 1",
+     "0.98"
+    ],
+    [
+     "shuffled, attempt 2",
+     "0.97"
+    ],
+    [
+     "shuffled, attempt 3",
+     "0.97"
+    ],
+    [
+     "shuffled, attempt 4",
+     "1.0"
+    ]
+   ]
+  },
+  "correction": [
+   [
+    " ",
+    "import numpy as np"
+   ],
+   [
+    " ",
+    "from sklearn.feature_selection import SelectKBest"
+   ],
+   [
+    " ",
+    "from sklearn.linear_model import LogisticRegression"
+   ],
+   [
+    " ",
+    "from sklearn.model_selection import cross_val_score"
+   ],
+   [
+    "+",
+    "from sklearn.pipeline import make_pipeline"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    " ",
+    "rng = np.random.default_rng(0)"
+   ],
+   [
+    " ",
+    "genes = rng.normal(size=(60, 10_000))"
+   ],
+   [
+    " ",
+    "sick = np.repeat([0, 1], 30)"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    "-",
+    "best_genes = SelectKBest(k=30).fit_transform(genes, sick)"
+   ],
+   [
+    "-",
+    "model = LogisticRegression()"
+   ],
+   [
+    "-",
+    "scores = cross_val_score(model, best_genes, sick, cv=10)"
+   ],
+   [
+    "+",
+    "model = make_pipeline(SelectKBest(k=30), LogisticRegression())"
+   ],
+   [
+    "+",
+    "scores = cross_val_score(model, genes, sick, cv=10)"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    " ",
+    "score = scores.mean()"
+   ]
+  ]
+ },
+ {
+  "id": "08-parcels",
+  "title": "The postcode that told on you",
+  "data": "Made up on purpose: 20,000 parcels with random postcodes, each late by the flip of a coin.",
+  "story": "Will the parcel be late? The postcode has too many values to use directly, so it was replaced by the share of late parcels in that area. The delays are coin flips, so 50% should be the ceiling.",
+  "claim_number": "95.4%",
+  "claim_label": "of parcels predicted correctly",
+  "hint": "These postcodes received one parcel each. What is the average of one value?",
+  "answer": "Most postcodes here have a single parcel, so the area's average is that parcel's own result. The column looks like a harmless statistic, but it carries each row's answer, test rows included.",
+  "truth_number": "50.5%",
+  "truth_label": "when no parcel counts towards its own average",
+  "fix": "Learn the averages from training rows only, and give each training row an average from the other folds. Scikit-learn's TargetEncoder does both.",
+  "rule": "An average of the answers is made of answers. Never let a row count towards its own.",
+  "exercise": "Compute the average from the training rows only, without folds. The test score turns honest, but look at the training score. What did the model learn to trust?",
+  "seen": "",
+  "culprit": [
+   12
+  ],
+  "replies": {
+   "7": "Twenty thousand parcels over nearly a hundred thousand possible numbers. Not a mistake, but remember it.",
+   "8": "Random weights that have nothing to do with delays.",
+   "9": "Coin flips. That is the point: nothing should be able to predict them.",
+   "13": "The split is fine. What was already in the table when it happened?",
+   "15": "Close. One of these two columns is poisoned. Where was it made?",
+   "16": "An ordinary model that uses what it is given.",
+   "18": "The score is counted correctly."
+  },
+  "playable": [
+   5,
+   6,
+   7,
+   8,
+   9,
+   12,
+   13,
+   15,
+   16,
+   18
+  ],
+  "lines": [
+   "import numpy as np",
+   "import pandas as pd",
+   "from sklearn.ensemble import HistGradientBoostingClassifier",
+   "from sklearn.model_selection import train_test_split",
+   "",
+   "rng = np.random.default_rng(0)",
+   "parcels = pd.DataFrame({",
+   "    \"postcode\": rng.integers(1067, 99998, size=20_000),",
+   "    \"weight_kg\": rng.gamma(2, 2, size=20_000).round(1),",
+   "    \"late\": rng.integers(0, 2, size=20_000),",
+   "})",
+   "",
+   "parcels[\"area_late_rate\"] = parcels.groupby(\"postcode\").late.transform(\"mean\")",
+   "train, test = train_test_split(parcels, random_state=0)",
+   "",
+   "features = [\"weight_kg\", \"area_late_rate\"]",
+   "model = HistGradientBoostingClassifier(random_state=0).fit(train[features], train.late)",
+   "",
+   "score = model.score(test[features], test.late)"
+  ],
+  "clue": {
+   "columns": [
+    "postcode",
+    "late",
+    "area late rate"
+   ],
+   "rows": [
+    [
+     "85220",
+     "1",
+     "1.0"
+    ],
+    [
+     "64082",
+     "1",
+     "1.0"
+    ],
+    [
+     "27757",
+     "1",
+     "1.0"
+    ],
+    [
+     "5120",
+     "0",
+     "0.0"
+    ],
+    [
+     "8510",
+     "0",
+     "0.0"
+    ]
+   ]
+  },
+  "correction": [
+   [
+    " ",
+    "import numpy as np"
+   ],
+   [
+    " ",
+    "import pandas as pd"
+   ],
+   [
+    "+",
+    "from sklearn.compose import make_column_transformer"
+   ],
+   [
+    " ",
+    "from sklearn.ensemble import HistGradientBoostingClassifier"
+   ],
+   [
+    "-",
+    "from sklearn.model_selection import train_test_split"
+   ],
+   [
+    "+",
+    "from sklearn.model_selection import KFold, train_test_split"
+   ],
+   [
+    "+",
+    "from sklearn.pipeline import make_pipeline"
+   ],
+   [
+    "+",
+    "from sklearn.preprocessing import TargetEncoder"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    " ",
+    "rng = np.random.default_rng(0)"
+   ],
+   [
+    " ",
+    "parcels = pd.DataFrame({"
+   ],
+   [
+    " ",
+    "    \"postcode\": rng.integers(1067, 99998, size=20_000),"
+   ],
+   [
+    " ",
+    "    \"weight_kg\": rng.gamma(2, 2, size=20_000).round(1),"
+   ],
+   [
+    " ",
+    "    \"late\": rng.integers(0, 2, size=20_000),"
+   ],
+   [
+    " ",
+    "})"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    "-",
+    "parcels[\"area_late_rate\"] = parcels.groupby(\"postcode\").late.transform(\"mean\")"
+   ],
+   [
+    " ",
+    "train, test = train_test_split(parcels, random_state=0)"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    "-",
+    "features = [\"weight_kg\", \"area_late_rate\"]"
+   ],
+   [
+    "-",
+    "model = HistGradientBoostingClassifier(random_state=0).fit(train[features], train.late)"
+   ],
+   [
+    "+",
+    "features = [\"weight_kg\", \"postcode\"]"
+   ],
+   [
+    "+",
+    "folds = KFold(n_splits=5, shuffle=True, random_state=0)"
+   ],
+   [
+    "+",
+    "late_rate = make_column_transformer((TargetEncoder(cv=folds), [\"postcode\"]), remainder=\"passthrough\")"
+   ],
+   [
+    "+",
+    "model = make_pipeline(late_rate, HistGradientBoostingClassifier(random_state=0))"
+   ],
+   [
+    "+",
+    "model.fit(train[features], train.late)"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    " ",
+    "score = model.score(test[features], test.late)"
+   ]
+  ]
+ },
+ {
+  "id": "09-seed",
+  "title": "The lucky seed",
+  "data": "Real euro to dollar rates again. This time the question is only up or down.",
+  "story": "Will the euro rise tomorrow? The first tree was no use, so the author tried a few more random seeds and kept the best one. January 2026 went very well.",
+  "claim_number": "81%",
+  "claim_label": "of days called correctly",
+  "hint": "Here is the whole range of 500 attempts. What would you expect from 500 people guessing?",
+  "answer": "The test month picked the winner. With 500 tries at 21 days, somebody will do well by luck alone, and this code keeps exactly that one. The score belongs to the luck, not to the tree.",
+  "truth_number": "54%",
+  "truth_label": "over the next 208 days",
+  "fix": "Pick the winner on one period and score it once on another. Even \"always down\" would have reached 60% there.",
+  "rule": "A test set is used up by looking at it. Every choice it helps you make makes its score less true.",
+  "exercise": "Plot the best January score against the number of seeds tried, from 1 to 500. Where would you have stopped?",
+  "seen": "",
+  "culprit": [
+   14,
+   15,
+   16
+  ],
+  "replies": {
+   "4": "Daily changes in percent. A sensible thing to study.",
+   "5": "Ten earlier changes, all in the past. Fair.",
+   "6": "Up or not up. A clear question.",
+   "8": "Training stops at the end of 2025. Good.",
+   "9": "One month is a small exam, and that helps the trick work. But a small exam taken once would still be fair.",
+   "12": "Trying many seeds is not wrong in itself. What decides which one is kept?",
+   "13": "Small random trees. One is as clueless as the next.",
+   "11": "Just a starting value."
+  },
+  "playable": [
+   3,
+   4,
+   5,
+   6,
+   8,
+   9,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16
+  ],
+  "lines": [
+   "import pandas as pd",
+   "from sklearn.tree import DecisionTreeClassifier",
+   "",
+   "rates = pd.read_csv(\"../../data/euro_dollar.csv\", parse_dates=[\"date\"], index_col=\"date\")",
+   "change = rates.usd.pct_change()",
+   "X = pd.DataFrame({f\"{n}_days_ago\": change.shift(n) for n in range(1, 11)}).dropna()",
+   "y = (change > 0).loc[X.index]",
+   "",
+   "X_train, y_train = X.loc[\"2020\":\"2025\"], y.loc[\"2020\":\"2025\"]",
+   "X_test, y_test = X.loc[\"2026-01\"], y.loc[\"2026-01\"]",
+   "",
+   "score = 0",
+   "for seed in range(500):",
+   "    model = DecisionTreeClassifier(max_features=2, max_depth=6, random_state=seed)",
+   "    accuracy = model.fit(X_train, y_train).score(X_test, y_test)",
+   "    if accuracy > score:",
+   "        score, best_model = accuracy, model"
+  ],
+  "clue": {
+   "columns": [
+    "",
+    "accuracy"
+   ],
+   "rows": [
+    [
+     "worst of 500",
+     "0.24"
+    ],
+    [
+     "typical",
+     "0.57"
+    ],
+    [
+     "best of 500",
+     "0.81"
+    ]
+   ]
+  },
+  "correction": [
+   [
+    " ",
+    "import pandas as pd"
+   ],
+   [
+    " ",
+    "from sklearn.tree import DecisionTreeClassifier"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    " ",
+    "rates = pd.read_csv(\"../../data/euro_dollar.csv\", parse_dates=[\"date\"], index_col=\"date\")"
+   ],
+   [
+    " ",
+    "change = rates.usd.pct_change()"
+   ],
+   [
+    " ",
+    "X = pd.DataFrame({f\"{n}_days_ago\": change.shift(n) for n in range(1, 11)}).dropna()"
+   ],
+   [
+    " ",
+    "y = (change > 0).loc[X.index]"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    " ",
+    "X_train, y_train = X.loc[\"2020\":\"2025\"], y.loc[\"2020\":\"2025\"]"
+   ],
+   [
+    "-",
+    "X_test, y_test = X.loc[\"2026-01\"], y.loc[\"2026-01\"]"
+   ],
+   [
+    "+",
+    "X_pick, y_pick = X.loc[\"2026-01\"], y.loc[\"2026-01\"]"
+   ],
+   [
+    "+",
+    "X_test, y_test = X.loc[\"2026-02\":], y.loc[\"2026-02\":]"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    "-",
+    "score = 0"
+   ],
+   [
+    "+",
+    "best = 0"
+   ],
+   [
+    " ",
+    "for seed in range(500):"
+   ],
+   [
+    " ",
+    "    model = DecisionTreeClassifier(max_features=2, max_depth=6, random_state=seed)"
+   ],
+   [
+    "-",
+    "    accuracy = model.fit(X_train, y_train).score(X_test, y_test)"
+   ],
+   [
+    "-",
+    "    if accuracy > score:"
+   ],
+   [
+    "-",
+    "        score, best_model = accuracy, model"
+   ],
+   [
+    "+",
+    "    accuracy = model.fit(X_train, y_train).score(X_pick, y_pick)"
+   ],
+   [
+    "+",
+    "    if accuracy > best:"
+   ],
+   [
+    "+",
+    "        best, best_model = accuracy, model"
+   ],
+   [
+    "+",
+    ""
+   ],
+   [
+    "+",
+    "score = best_model.score(X_test, y_test)"
+   ]
+  ]
+ },
+ {
+  "id": "10-scanners",
+  "title": "The reader who watched the scanner",
+  "data": "Real handwritten digits. The two scanners are made up, and Leipzig's leaves a bright strip along the top.",
+  "story": "Two offices scan old forms. Hamburg sent in its threes and Leipzig its eights. The model tells them apart without a single error, on images it has never seen.",
+  "claim_number": "100%",
+  "claim_label": "of digits read correctly",
+  "hint": "This is the average brightness of each row of pixels. Which row makes the job easy?",
+  "answer": "Every three came from Hamburg and every eight from Leipzig. The model never had to read. It looked for the bright strip. The test set has the same flaw, so a clean split could not reveal it.",
+  "truth_number": "0%",
+  "truth_label": "when the offices swap digits",
+  "fix": "Collect both digits from both offices, so the strip says nothing. The same simple model then reads 99.7% correctly. It could do the job all along.",
+  "rule": "A test set from the same source shares the same shortcuts. Try your model on data from somewhere else.",
+  "exercise": "Let Leipzig send 10% threes and Hamburg 10% eights. How much mixing does the model need before it starts to read?",
+  "seen": "[Zech and colleagues (2018)](https://arxiv.org/abs/1807.00431) found X-ray models that could tell which hospital an image came from, and used it.",
+  "culprit": [
+   15
+  ],
+  "replies": {
+   "8": "Close. Scanners do differ, and a strip alone does no harm. When does it start to give something away?",
+   "7": "One scanner behaves differently from the other. That happens. Who sent what?",
+   "16": "The labels are correct. Every three is a three.",
+   "13": "Two kinds of digit, taken from a public set of handwriting.",
+   "18": "A clean random split with no copies. It cannot help here, because both halves share the same flaw.",
+   "19": "A simple model takes the simplest route. Which route was left open?",
+   "21": "The score is correct for this test set. Would it hold elsewhere?"
+  },
+  "playable": [
+   5,
+   6,
+   7,
+   8,
+   9,
+   11,
+   12,
+   13,
+   15,
+   16,
+   18,
+   19,
+   21
+  ],
+  "lines": [
+   "import numpy as np",
+   "from sklearn.datasets import load_digits",
+   "from sklearn.linear_model import LogisticRegression",
+   "from sklearn.model_selection import train_test_split",
+   "",
+   "def scan(images, office):",
+   "    images = images.copy()",
+   "    if office == \"Leipzig\":",
+   "        images[:, 0, :] += 12",
+   "    return images",
+   "",
+   "images, digit = load_digits(return_X_y=True)",
+   "images = images.reshape(-1, 8, 8)",
+   "threes, eights = images[digit == 3], images[digit == 8]",
+   "",
+   "X = np.concatenate([scan(threes, \"Hamburg\"), scan(eights, \"Leipzig\")])",
+   "y = np.repeat([3, 8], [len(threes), len(eights)])",
+   "",
+   "X_train, X_test, y_train, y_test = train_test_split(X.reshape(-1, 64), y, random_state=0)",
+   "model = LogisticRegression(max_iter=5000).fit(X_train, y_train)",
+   "",
+   "score = model.score(X_test, y_test)"
+  ],
+  "clue": {
+   "columns": [
+    "digit",
+    "row 1",
+    "row 2",
+    "row 3",
+    "row 4",
+    "row 5",
+    "row 6",
+    "row 7",
+    "row 8"
+   ],
+   "rows": [
+    [
+     "3",
+     "5.7",
+     "6.4",
+     "3.9",
+     "3.8",
+     "4.0",
+     "3.2",
+     "5.2",
+     "6.1"
+    ],
+    [
+     "8",
+     "16.5",
+     "6.2",
+     "5.5",
+     "5.5",
+     "4.9",
+     "4.9",
+     "5.0",
+     "4.9"
+    ]
+   ]
+  },
+  "correction": [
+   [
+    " ",
+    "import numpy as np"
+   ],
+   [
+    " ",
+    "from sklearn.datasets import load_digits"
+   ],
+   [
+    " ",
+    "from sklearn.linear_model import LogisticRegression"
+   ],
+   [
+    "-",
+    "from sklearn.model_selection import train_test_split"
+   ],
+   [
+    "+",
+    "from sklearn.model_selection import GroupKFold, cross_val_score"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    " ",
+    "def scan(images, office):"
+   ],
+   [
+    " ",
+    "    images = images.copy()"
+   ],
+   [
+    " ",
+    "    if office == \"Leipzig\":"
+   ],
+   [
+    " ",
+    "        images[:, 0, :] += 12"
+   ],
+   [
+    " ",
+    "    return images"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    " ",
+    "images, digit = load_digits(return_X_y=True)"
+   ],
+   [
+    " ",
+    "images = images.reshape(-1, 8, 8)"
+   ],
+   [
+    " ",
+    "threes, eights = images[digit == 3], images[digit == 8]"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    "-",
+    "X = np.concatenate([scan(threes, \"Hamburg\"), scan(eights, \"Leipzig\")])"
+   ],
+   [
+    "-",
+    "y = np.repeat([3, 8], [len(threes), len(eights)])"
+   ],
+   [
+    "+",
+    "X = np.concatenate([scan(threes, \"Hamburg\"), scan(eights, \"Leipzig\"),"
+   ],
+   [
+    "+",
+    "                    scan(threes, \"Leipzig\"), scan(eights, \"Hamburg\")])"
+   ],
+   [
+    "+",
+    "y = np.repeat([3, 8, 3, 8], [len(threes), len(eights)] * 2)"
+   ],
+   [
+    "+",
+    "image_number = np.tile(np.arange(len(threes) + len(eights)), 2)"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    "-",
+    "X_train, X_test, y_train, y_test = train_test_split(X.reshape(-1, 64), y, random_state=0)"
+   ],
+   [
+    "-",
+    "model = LogisticRegression(max_iter=5000).fit(X_train, y_train)"
+   ],
+   [
+    "+",
+    "model = LogisticRegression(max_iter=5000)"
+   ],
+   [
+    "+",
+    "folds = GroupKFold(n_splits=5, shuffle=True, random_state=0)"
+   ],
+   [
+    "+",
+    "scores = cross_val_score(model, X.reshape(-1, 64), y, groups=image_number, cv=folds)"
+   ],
+   [
+    " ",
+    ""
+   ],
+   [
+    "-",
+    "score = model.score(X_test, y_test)"
+   ],
+   [
+    "+",
+    "score = scores.mean()"
+   ]
+  ]
+ }
+]

@@ -1,0 +1,34 @@
+title = "The patients who were copied"
+data = "Real records of 442 diabetes patients, and how far the disease had advanced a year later."
+story = "Only one patient in ten gets much worse within a year. To give the model enough examples, the rare cases were copied until both groups were the same size. Now it finds them all."
+claim_number = "{broken[score]:.0%}"
+claim_label = "of severe cases found"
+hint = "Count how many different patients stand behind the severe rows in the test set, and look for them in the training set."
+culprit = ["train, test =", "balanced = pd.concat", "copies ="]
+answer = "The rows were copied first and split afterwards. Copies of the same patient landed on both sides, so the model was tested on patients it had memorised. The mistake is the order of these steps."
+truth_number = "{found} of {severe}"
+truth_label = "severe cases found when no patient is on both sides"
+fix = "Split first, then copy rare cases in the training part only. The test set must look like the real world, so leave it alone."
+rule = "Split first. Balancing, copying and inventing examples come after, and only in training."
+seen = "[Vandewiele and colleagues (2021)](https://arxiv.org/abs/2001.06296) trace near-perfect predictions of premature birth to this mistake."
+exercise = "Replace the copying with class_weight=\"balanced\" in the random forest. Does it still need a split-first rule?"
+
+[numbers]
+severe = '''fixed["test"].severe.sum()'''
+found = '''round(fixed["score"] * fixed["test"].severe.sum())'''
+
+[[replies]]
+line = 'patients["severe"]'
+say = "This sets the question: who is in the worst tenth? It is a definition, not a shortcut."
+[[replies]]
+line = "rare, common ="
+say = "Sorting patients into two piles changes nothing yet."
+[[replies]]
+line = "features ="
+say = "Both the target and the number it came from are removed. Correct."
+[[replies]]
+line = "model ="
+say = "A plain random forest. It memorises well, which makes the real fault look even better."
+[[replies]]
+line = "score ="
+say = "Share of severe cases found is the right thing to measure here. The test patients are the problem."

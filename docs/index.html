@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Too Good To Be True</title>
+<meta name="description" content="Ten machine learning models with impressive scores. Each hides one mistake. Find the line that did it.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23265c47'/><path d='M7 17l6 7L25 8' fill='none' stroke='%23fff' stroke-width='4'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="cover">
+  <div class="label">
+    <h1>Too Good To Be True</h1>
+    <p>Ten models with impressive scores. Each hides one mistake. Pick the line of code that you think is to blame.</p>
+  </div>
+</header>
+
+<div class="sheet">
+  <nav aria-label="Puzzles">
+    <ol id="index"></ol>
+    <p id="tally" aria-live="polite"></p>
+  </nav>
+
+  <main id="puzzle" tabindex="-1">
+    <p id="loading">Loading the puzzles.</p>
+  </main>
+</div>
+
+<footer>
+  <p>Every score on this page comes from running the code you see. The code, the data and a checker for your own data are in the <a href="https://github.com/Codervedu/To-good-to-be-true">repository</a>.</p>
+  <p>Data: Antonio, de Almeida and Nunes (hotels), UBA and the German states via OpenAQ (air), Little and colleagues (voices), Efron and colleagues (diabetes), European Central Bank (rates), UCI (digits).</p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

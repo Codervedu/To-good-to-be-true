@@ -1,0 +1,43 @@
+title = "The lucky seed"
+data = "Real euro to dollar rates again. This time the question is only up or down."
+story = "Will the euro rise tomorrow? The first tree was no use, so the author tried a few more random seeds and kept the best one. January 2026 went very well."
+claim_number = "{broken[score]:.0%}"
+claim_label = "of days called correctly"
+hint = "Here is the whole range of 500 attempts. What would you expect from 500 people guessing?"
+culprit = ["if accuracy > score", "accuracy = model.fit", "score, best_model ="]
+answer = "The test month picked the winner. With 500 tries at {january_days} days, somebody will do well by luck alone, and this code keeps exactly that one. The score belongs to the luck, not to the tree."
+truth_number = "{fixed[score]:.0%}"
+truth_label = "over the next {later_days} days"
+fix = "Pick the winner on one period and score it once on another. Even \"always down\" would have reached {always_down:.0%} there."
+rule = "A test set is used up by looking at it. Every choice it helps you make makes its score less true."
+exercise = "Plot the best January score against the number of seeds tried, from 1 to 500. Where would you have stopped?"
+
+[numbers]
+january_days = '''len(broken["y_test"])'''
+later_days = '''len(fixed["y_test"])'''
+always_down = '''1 - fixed["y_test"].mean()'''
+
+[[replies]]
+line = "change ="
+say = "Daily changes in percent. A sensible thing to study."
+[[replies]]
+line = "X = pd.DataFrame"
+say = "Ten earlier changes, all in the past. Fair."
+[[replies]]
+line = "y = (change"
+say = "Up or not up. A clear question."
+[[replies]]
+line = "X_train, y_train ="
+say = "Training stops at the end of 2025. Good."
+[[replies]]
+line = "X_test, y_test ="
+say = "One month is a small exam, and that helps the trick work. But a small exam taken once would still be fair."
+[[replies]]
+line = "for seed in"
+say = "Trying many seeds is not wrong in itself. What decides which one is kept?"
+[[replies]]
+line = "model = Dec"
+say = "Small random trees. One is as clueless as the next."
+[[replies]]
+line = "score = 0"
+say = "Just a starting value."
