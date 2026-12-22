@@ -4,7 +4,7 @@ Ten machine learning models with impressive scores. Each one hides a mistake tha
 
 ![A model diagnoses Parkinson's disease from voices with 93.9% accuracy. The player suspects the model line and is told it is fine, then picks the line that makes the folds. A red ring appears, 93.9% is crossed out and 72.4% is written below.](docs/puzzle.gif)
 
-Play on your own machine:
+**[Play it in your browser](https://codervedu.github.io/To-good-to-be-true/)**, or run it on your own machine:
 
 ```bash
 python -m http.server 8000 -d docs    # then open http://localhost:8000
